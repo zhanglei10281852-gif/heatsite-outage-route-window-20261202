@@ -163,3 +163,24 @@ class InterfaceTests(unittest.TestCase):
             exercise(spec)
         self.assertEqual(problem.exception.code,"scenario-expectation")
 
+
+
+class MaintenanceExerciseTests(unittest.TestCase):
+    def test_maintenance_exercise_reaches_restored_state(self):
+        spec = json.loads((CONFIGURATION.parent / "maintenance.json").read_text(encoding="utf-8"))
+        checked = exercise(spec)
+        scenario = checked["scenario"]
+        self.assertEqual(scenario[-1]["ok"], True)
+        maintenance = scenario[-5]["maintenance"]
+        self.assertEqual(maintenance["state"], "restored")
+        statement = scenario[-6]["districts"][0]
+        promised = statement["commitments"][0]
+        self.assertEqual(promised["promised"]["route"], "geo-east-1")
+        self.assertTrue(promised["planned_switch"])
+        self.assertEqual(promised["actual_switches"], ["geo-east-bypass"])
+        permit = scenario[-4]["permit"]
+        self.assertEqual(permit["state"], "closed")
+        self.assertFalse(permit["valid"])
+        routes = scenario[-2]["routes"]
+        self.assertIn("geo-east-bypass", [r["id"] for r in routes])
+        self.assertFalse(any(r["retired"] for r in routes))

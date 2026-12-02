@@ -10,6 +10,7 @@ from .provenance import Provenance
 from .incidents import IncidentDesk
 from .forecast import CapacityBoard
 from .diagnostics import Diagnostics
+from .maintenance import MaintenanceDesk
 from .model import array, canonical, identifier, integer, mapping, reject
 from .site import Site
 from .store import Store
@@ -44,6 +45,7 @@ class Station:
         self.incidents = IncidentDesk(self)
         self.diagnostics = Diagnostics(self)
         self.capacity_board = CapacityBoard(self)
+        self.maintenance = MaintenanceDesk(self)
         self._actions = {
             "boot": self._boot,
             "packet": self._packet,
@@ -58,6 +60,20 @@ class Station:
             "assign-case": self._assign_case,
             "note-case": self._note_case,
             "close-case": self._close_case,
+            "pipe": self._pipe,
+            "route": self._route,
+            "retire-pipe": self._retire_pipe,
+            "maintenance": self._maintenance_open,
+            "stage-maintenance": self._stage_maintenance,
+            "adjust-booking": self._adjust_booking,
+            "extend-maintenance": self._extend_maintenance,
+            "defer-maintenance": self._defer_maintenance,
+            "resume-maintenance": self._resume_maintenance,
+            "cancel-maintenance": self._cancel_maintenance,
+            "request-permit": self._request_permit,
+            "start-maintenance": self._start_maintenance,
+            "finish-maintenance": self._finish_maintenance,
+            "restore-maintenance": self._restore_maintenance,
         }
 
     def close(self):
@@ -122,6 +138,9 @@ class Station:
         return self.commitments.cancellation(body, now)
 
     def _transfer(self, body, now, ref):
+        guard = self._maintenance_guard(body, now)
+        if guard is not None:
+            reject("maintenance-lock", f"路径经过检修管段 {guard['pipe']}（{guard['id']}）")
         return self.control.begin(body, now)
 
     def _recover(self, body, now, ref):
@@ -144,6 +163,74 @@ class Station:
 
     def _close_case(self, body, now, ref):
         return self.incidents.close(body, now)
+
+    def _maintenance_guard(self, body, now):
+        data = mapping(body, "换路申请", ("transfer", "booking"), ("target_route",))
+        booking = self.commitments.get(identifier(data["booking"], "预约"))
+        route = self.commitments.route_of(booking)
+        if "target_route" in data:
+            route = self.site.route_by_id(identifier(data["target_route"], "目标路径"))
+        from .model import Span
+        return self.maintenance.pipe_guard(route, Span(now, booking["end"]))
+
+    def _pipe(self, body, now, ref):
+        data = mapping(body, "新增管段", ("pipe",))
+        pipe = self.site.add_pipe(data["pipe"])
+        self._save_site(now, "pipe-added", pipe.id, {"capacity": pipe.capacity})
+        return self.site.route_view_pipe(pipe)
+
+    def _route(self, body, now, ref):
+        data = mapping(body, "新增路径", ("route",))
+        route = self.site.add_route(data["route"])
+        self._save_site(now, "route-added", route.id,
+                        {"plant": route.plant, "district": route.district,
+                         "pipes": list(route.pipes), "loss": route.loss, "capacity": route.capacity})
+        return self.site.route_view(route)
+
+    def _retire_pipe(self, body, now, ref):
+        data = mapping(body, "停用管段", ("pipe",))
+        pipe = self.site.retire_pipe(identifier(data["pipe"], "管段"))
+        self._save_site(now, "pipe-retired", pipe.id, {})
+        return {"pipe": pipe.id, "decommissioned": sorted(self.site.decommissioned)}
+
+    def _save_site(self, now, kind, subject, detail):
+        config = self.site.configuration()
+        self.store.db.execute("UPDATE station SET configuration=? WHERE singleton=1",
+                              (canonical(config),))
+        self.store.log(now, kind, subject, detail)
+
+    def _maintenance_open(self, body, now, ref):
+        return self.maintenance.submit(body, now)
+
+    def _stage_maintenance(self, body, now, ref):
+        return self.maintenance.stage(body, now)
+
+    def _adjust_booking(self, body, now, ref):
+        return self.maintenance.adjust(body, now)
+
+    def _extend_maintenance(self, body, now, ref):
+        return self.maintenance.extend(body, now)
+
+    def _defer_maintenance(self, body, now, ref):
+        return self.maintenance.defer(body, now)
+
+    def _resume_maintenance(self, body, now, ref):
+        return self.maintenance.resume(body, now)
+
+    def _cancel_maintenance(self, body, now, ref):
+        return self.maintenance.cancel(body, now)
+
+    def _request_permit(self, body, now, ref):
+        return self.maintenance.request(body, now)
+
+    def _start_maintenance(self, body, now, ref):
+        return self.maintenance.start(body, now)
+
+    def _finish_maintenance(self, body, now, ref):
+        return self.maintenance.finish(body, now)
+
+    def _restore_maintenance(self, body, now, ref):
+        return self.maintenance.restore(body, now)
 
     @staticmethod
     def _advance(body, now, ref):
@@ -169,18 +256,48 @@ class Station:
             readers.update({
                 "handoff": self.shift.handoff,
                 "statement": self.shift.statement,
-                "trace": lambda data, tick: self.provenance.trace(data),
+                "trace": self._trace,
                 "case": self.incidents.query,
                 "cases": self.incidents.list,
                 "signals": self.diagnostics.signals,
                 "check": self.diagnostics.check,
                 "forecast": self.capacity_board.forecast,
                 "windows": self.capacity_board.window_limits,
+                "maintenance": self.maintenance.query,
+                "maintenances": self.maintenance.list,
+                "permit": self.maintenance.permit,
+                "routes": self._routes,
+                "statement": self.shift.statement,
             })
             reader = readers.get(name)
             if reader is None:
                 reject("unknown-query", f"未知查询 {name}")
             return reader(raw, now)
+
+    def _routes(self, raw, now):
+        fields = mapping(raw, "路径查询", optional=("district", "plant"))
+        district = identifier(fields["district"], "换热区") if "district" in fields else None
+        plant = identifier(fields["plant"], "热源") if "plant" in fields else None
+        result = []
+        for route in sorted(self.site.routes.values(), key=lambda r: r.id):
+            if district is not None and route.district != district:
+                continue
+            if plant is not None and route.plant != plant:
+                continue
+            result.append({**self.site.route_view(route),
+                           "token": self.site.route_token(route),
+                           "retired": any(p in self.site.decommissioned for p in route.pipes)})
+        return {"routes": result,
+                "pipes": [{"id": p.id, "capacity": p.capacity,
+                           "retired": p.id in self.site.decommissioned}
+                          for p in sorted(self.site.pipes.values(), key=lambda p: p.id)],
+                "districts": sorted(self.site.districts)}
+
+    def _trace(self, raw, now):
+        fields = mapping(raw, "追溯查询", ("kind",), ("id", "limit"))
+        if fields["kind"] in ("maintenance", "permit"):
+            return self.maintenance.trace(raw, now)
+        return self.provenance.trace(raw)
 
     def _quote(self, raw, now):
         return self.commitments.quote(raw, now)

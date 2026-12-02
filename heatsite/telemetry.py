@@ -137,7 +137,7 @@ class Telemetry:
         data = mapping(raw, "实际阀位", ("position", "settled"), ("command", "result"))
         position = data["position"]
         if position is not None:
-            self.site.route(identifier(position, "热源"), device.owner)
+            self.site.parse_position(identifier(position, "热源或路径"), device.owner)
         if type(data["settled"]) is not bool:
             reject("format", "settled 须为布尔值")
         if ("command" in data) != ("result" in data):

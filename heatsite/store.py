@@ -53,6 +53,10 @@ SCHEMA = """
         requested INTEGER NOT NULL CHECK(requested>0),
         amount INTEGER NOT NULL CHECK(amount>0),
         temperature INTEGER NOT NULL,
+        route TEXT,
+        origin_route TEXT,
+        origin_amount INTEGER,
+        origin_end INTEGER,
         state TEXT NOT NULL CHECK(state IN ('reserved','cancelled')),
         created INTEGER NOT NULL,
         changed INTEGER NOT NULL,
@@ -69,7 +73,9 @@ SCHEMA = """
         target TEXT,
         state TEXT NOT NULL CHECK(state IN ('closing','opening','complete','blocked','abandoned')),
         reason TEXT NOT NULL DEFAULT '',
-        proof TEXT NOT NULL DEFAULT '[]'
+        proof TEXT NOT NULL DEFAULT '[]',
+        source TEXT,
+        maintenance TEXT
     );
     CREATE UNIQUE INDEX one_transfer_per_district
         ON transfers(district) WHERE state IN ('closing','opening','blocked');
@@ -95,9 +101,61 @@ SCHEMA = """
         booking TEXT NOT NULL REFERENCES commitments(id),
         opened_by TEXT NOT NULL,
         closed_by TEXT,
+        route TEXT,
+        selector TEXT,
+        selector_boot INTEGER,
         PRIMARY KEY(district,start,booking)
     );
     CREATE UNIQUE INDEX one_open_interval ON route_intervals(district) WHERE end IS NULL;
+    CREATE TABLE maintenances(
+        id TEXT PRIMARY KEY,
+        pipe TEXT NOT NULL,
+        start INTEGER NOT NULL,
+        end INTEGER NOT NULL CHECK(end>start),
+        state TEXT NOT NULL CHECK(state IN ('planned','ready','authorized','active','work-complete','restored','deferred','cancelled')),
+        created INTEGER NOT NULL,
+        changed INTEGER NOT NULL,
+        reason TEXT NOT NULL DEFAULT '',
+        plan TEXT NOT NULL,
+        evidence TEXT NOT NULL,
+        resume_phase TEXT NOT NULL DEFAULT '',
+        resume_plan TEXT NOT NULL DEFAULT '[]'
+    );
+    CREATE INDEX maintenance_pipe ON maintenances(pipe,start,end);
+    CREATE TABLE maintenance_links(
+        maintenance TEXT NOT NULL REFERENCES maintenances(id),
+        district TEXT NOT NULL,
+        booking TEXT,
+        previous_route TEXT,
+        replacement_booking TEXT,
+        target_route TEXT,
+        PRIMARY KEY(maintenance,district)
+    );
+    CREATE TABLE permits(
+        id TEXT PRIMARY KEY,
+        maintenance TEXT NOT NULL REFERENCES maintenances(id),
+        state TEXT NOT NULL CHECK(state IN ('issued','active','closed','revoked')),
+        issued INTEGER NOT NULL,
+        started INTEGER,
+        ended INTEGER,
+        evidence TEXT NOT NULL,
+        reason TEXT NOT NULL DEFAULT ''
+    );
+    CREATE UNIQUE INDEX one_open_permit ON permits(maintenance) WHERE state IN ('issued','active');
+    CREATE TABLE booking_changes(
+        id TEXT PRIMARY KEY,
+        booking TEXT NOT NULL REFERENCES commitments(id),
+        maintenance TEXT,
+        changed INTEGER NOT NULL,
+        previous_amount INTEGER NOT NULL,
+        amount INTEGER NOT NULL,
+        previous_end INTEGER NOT NULL,
+        end INTEGER NOT NULL,
+        previous_route TEXT,
+        route TEXT,
+        authority TEXT NOT NULL,
+        reason TEXT NOT NULL
+    );
     CREATE TABLE receipts(
         id TEXT PRIMARY KEY,
         booking TEXT NOT NULL REFERENCES commitments(id),
@@ -148,6 +206,8 @@ OBJECT_COLUMNS = {
     "commitments": ("evidence",),
     "transfers": ("proof",),
     "receipts": ("body",),
+    "maintenances": ("plan", "evidence"),
+    "permits": ("evidence",),
     "audit": ("detail",),
 }
 
@@ -236,4 +296,8 @@ class Store:
         for field in OBJECT_COLUMNS[table]:
             row[field] = json.loads(row[field])
         return row
+
+    @classmethod
+    def decoded_table(cls, table, rows):
+        return [cls.decoded(table, dict(row)) for row in rows]
 

@@ -93,6 +93,9 @@ class Diagnostics:
 
     def _routing(self, district, issues):
         zones = [district] if district else sorted(self.site.districts)
+        retired_at = {}
+        for entry in self.store.all("SELECT tick,detail FROM audit WHERE kind='pipe-retired' ORDER BY serial"):
+            retired_at[entry["detail"]["pipe"]] = entry["tick"]
         for zone in zones:
             previous = None
             for item in self.control.intervals(zone):
@@ -101,7 +104,28 @@ class Diagnostics:
                     if end is None or end > item["start"]:
                         issues.append({"kind": "route-overlap", "district": zone,
                                        "bookings": [previous["booking"], item["booking"]]})
+                route = item.get("route")
+                if route:
+                    try:
+                        resolved = self.site.route_by_id(route)
+                    except Exception:
+                        issues.append({"kind": "unknown-route", "district": zone,
+                                       "booking": item["booking"], "route": route})
+                    else:
+                        for pipe in resolved.pipes:
+                            if pipe in retired_at and item["start"] >= retired_at[pipe]:
+                                issues.append({"kind": "retired-route-in-use", "district": zone,
+                                               "booking": item["booking"], "route": route, "pipe": pipe})
+                elif self._multi_route(zone):
+                    issues.append({"kind": "route-unproved", "district": zone,
+                                   "booking": item["booking"], "opened_by": item["opened_by"]})
                 previous = item
+
+    def _multi_route(self, district):
+        plants = {}
+        for route in self.site.routes_for_district(district):
+            plants.setdefault(route.plant, []).append(route)
+        return any(len(routes) > 1 for routes in plants.values())
 
     def _commands(self, district, now, issues):
         transfers = self.store.all(

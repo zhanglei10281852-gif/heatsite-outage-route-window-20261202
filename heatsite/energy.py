@@ -59,13 +59,28 @@ class HeatLedger:
         error = 2 * district.measurement_error
         return MeterWindow(Band(max(0, delta - error), delta + error), Evidence(True, "meter-delta", refs))
 
+    def _expected_tokens(self, booking):
+        """可接受的阀位标识。
+
+        同一热源在本区存在多条在役路径时，只回报热源名无法判定实际管段，
+        因此仅路径编号可以作为该预约的路径证据。
+        """
+        active = [r for r in self.site.routes_for_district(booking["district"]) if r.plant == booking["plant"]]
+        if booking.get("route"):
+            active = [r for r in active if r.id == booking["route"]]
+            if not active:
+                active = [self.site.route_by_id(booking["route"])]
+        if len(active) == 1:
+            return {active[0].id, active[0].plant}, active[0]
+        return {r.id for r in active}, None
+
     def route_evidence(self, booking, district, span):
         intervals = self.store.all(
             """SELECT * FROM route_intervals WHERE district=? AND start<? AND (end IS NULL OR end>?)
                ORDER BY start""",
             (district.id, span.end, span.start),
         )
-        related = tuple(row["opened_by"] for row in intervals)
+        related = tuple(ref for row in intervals for ref in (row["opened_by"], row["closed_by"]) if ref)
         valid = next(
             (r for r in intervals if r["start"] <= span.start and
                 (r["end"] is None or r["end"] >= span.end) and r["booking"] == booking["id"]),
@@ -73,6 +88,17 @@ class HeatLedger:
         )
         if not valid:
             return Evidence(False, "route-coverage", related, "未证同一预约路径覆盖整个账期")
+        tokens, sole = self._expected_tokens(booking)
+        recorded = valid.get("route")
+        if recorded and recorded not in tokens:
+            return Evidence(False, "route-mismatch", (valid["opened_by"],),
+                            "物理路径与预约绑定的路径不同")
+        if not recorded and sole is None:
+            return Evidence(False, "route-unproved", (valid["opened_by"],),
+                            "物理区间未记录路径，且同源有多条路径")
+        if not recorded and tokens != {sole.id, sole.plant}:
+            return Evidence(False, "route-unproved", (valid["opened_by"],),
+                            "物理区间未记录路径")
         check = self.store.all(
             """SELECT b.ref FROM boots b WHERE b.device=? AND b.start>? AND b.start<?
                ORDER BY b.start""",
@@ -80,11 +106,16 @@ class HeatLedger:
         )
         if check:
             return Evidence(False, "selector-reboot", tuple(c["ref"] for c in check), "账期内切换设备重启")
+        if valid.get("selector_boot") is not None:
+            left_boot = self.telemetry.boot(district.selector, span.start)
+            if left_boot is None or left_boot["boot"] != valid["selector_boot"]:
+                return Evidence(False, "selector-boot", (valid["opened_by"],),
+                                "物理区间跨越了切换设备启动代次")
         opening, opener = self.telemetry.selector(district, span.start)
         if opening is None:
             return opener
-        if not self._same_position(opening, booking["plant"]):
-            return Evidence(False, "selector-state", (opening["id"],), "区间左端阀位与预约不符")
+        if not self._same_position(opening, tokens):
+            return Evidence(False, "selector-state", (opening["id"],), "区间左端阀位与预约路径不符")
         support = [opening]
         for packet in self.telemetry.samples(district.selector, span.start, span.end):
             if packet["captured"] == span.end or packet["id"] == opening["id"]:
@@ -95,7 +126,7 @@ class HeatLedger:
                 continue
             if packet["data"].get("result") == "accepted":
                 continue
-            if not self._same_position(packet, booking["plant"]):
+            if not self._same_position(packet, tokens):
                 return Evidence(False, "selector-state", (packet["id"],), "区间内有异向或未稳阀位")
             support.append(packet)
         points = [o["captured"] for o in support] + [span.end]
@@ -104,8 +135,8 @@ class HeatLedger:
         return Evidence(True, "route-proved", tuple(dict.fromkeys((*related, *(o["id"] for o in support)))))
 
     @staticmethod
-    def _same_position(packet, target):
-        return packet["data"]["settled"] and packet["data"]["position"] == target
+    def _same_position(packet, tokens):
+        return packet["data"]["settled"] and packet["data"]["position"] in tokens
 
     def evaluate(self, booking_id, span, now):
         booking = self.commitments.get(booking_id)
@@ -125,6 +156,7 @@ class HeatLedger:
             "booking": booking_id,
             "district": district.id,
             "plant": booking["plant"],
+            "booking_route": booking.get("route"),
             "window": span.pair(),
             "route": route.as_dict(),
             "supply": supply.as_dict(),

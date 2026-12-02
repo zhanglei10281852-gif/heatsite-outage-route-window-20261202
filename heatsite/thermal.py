@@ -11,7 +11,7 @@ class ThermalContext:
 
     def evaluate(self, booking, span):
         plant = self.site.plant(booking["plant"])
-        route = self.site.route(plant.id, booking["district"])
+        route = self.site.route(plant.id, booking["district"], booking.get("route"), allow_retired=True)
         first, proof = self.telemetry.current(plant.probe, span.start, plant.freshness)
         if first is None:
             return {"decision": "unknown", "available": None, "temperature": None,

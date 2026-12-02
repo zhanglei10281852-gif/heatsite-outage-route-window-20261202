@@ -11,7 +11,9 @@ from .service import Station
 
 
 QUERIES = ("quote", "station", "district", "device", "transfer", "calendar", "energy",
-           "receipt", "receipts", "commands", "history", "handoff", "statement", "trace", "case", "cases", "signals", "check", "forecast", "windows")
+           "receipt", "receipts", "commands", "history", "handoff", "statement", "trace",
+           "case", "cases", "signals", "check", "forecast", "windows", "routes",
+           "maintenance", "maintenances", "permit")
 
 
 def _from_pairs(items):

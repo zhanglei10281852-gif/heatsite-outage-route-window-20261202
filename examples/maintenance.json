@@ -1,0 +1,762 @@
+{
+  "configuration": {
+    "site": "river-demo",
+    "clock": {
+      "step": 10,
+      "freshness": 12,
+      "command_ttl": 4,
+      "lateness": 2
+    },
+    "plants": [
+      {
+        "id": "geo",
+        "probe": "probe-g",
+        "capacity": 12,
+        "temperature": [
+          650,
+          900
+        ],
+        "freshness": 30
+      },
+      {
+        "id": "buffer",
+        "probe": "probe-b",
+        "capacity": 9,
+        "temperature": [
+          600,
+          880
+        ],
+        "freshness": 30
+      }
+    ],
+    "districts": [
+      {
+        "id": "east",
+        "selector": "sel-east",
+        "supply_meter": "m-east-s",
+        "receipt_meter": "m-east-r",
+        "minimum_temperature": 650,
+        "measurement_error": 1,
+        "maximum_loss": 1,
+        "max_gap": 10,
+        "critical_minimum": 2,
+        "maximum_outage": 12
+      },
+      {
+        "id": "west",
+        "selector": "sel-west",
+        "supply_meter": "m-west-s",
+        "receipt_meter": "m-west-r",
+        "minimum_temperature": 650,
+        "measurement_error": 1,
+        "maximum_loss": 1,
+        "max_gap": 10,
+        "critical_minimum": 2,
+        "maximum_outage": 0
+      },
+      {
+        "id": "north",
+        "selector": "sel-north",
+        "supply_meter": "m-north-s",
+        "receipt_meter": "m-north-r",
+        "minimum_temperature": 650,
+        "measurement_error": 1,
+        "maximum_loss": 1,
+        "max_gap": 10,
+        "critical_minimum": 2,
+        "maximum_outage": 0
+      }
+    ],
+    "pipes": [
+      {
+        "id": "main",
+        "capacity": 10
+      },
+      {
+        "id": "e",
+        "capacity": 8
+      },
+      {
+        "id": "w",
+        "capacity": 8
+      },
+      {
+        "id": "n",
+        "capacity": 6
+      },
+      {
+        "id": "alt",
+        "capacity": 9
+      }
+    ],
+    "routes": [
+      {
+        "plant": "geo",
+        "district": "east",
+        "pipes": [
+          "main",
+          "e"
+        ],
+        "loss": 15,
+        "capacity": 8
+      },
+      {
+        "plant": "geo",
+        "district": "west",
+        "pipes": [
+          "main",
+          "w"
+        ],
+        "loss": 25,
+        "capacity": 8
+      },
+      {
+        "plant": "buffer",
+        "district": "east",
+        "pipes": [
+          "alt",
+          "e"
+        ],
+        "loss": 5,
+        "capacity": 8
+      },
+      {
+        "plant": "buffer",
+        "district": "north",
+        "pipes": [
+          "alt",
+          "n"
+        ],
+        "loss": 12,
+        "capacity": 6
+      }
+    ],
+    "devices": [
+      {
+        "id": "probe-g",
+        "role": "plant",
+        "owner": "geo",
+        "generation": 1
+      },
+      {
+        "id": "probe-b",
+        "role": "plant",
+        "owner": "buffer",
+        "generation": 1
+      },
+      {
+        "id": "sel-east",
+        "generation": 1,
+        "role": "selector",
+        "owner": "east"
+      },
+      {
+        "id": "m-east-s",
+        "generation": 1,
+        "role": "supply_meter",
+        "owner": "east"
+      },
+      {
+        "id": "m-east-r",
+        "generation": 1,
+        "role": "receipt_meter",
+        "owner": "east"
+      },
+      {
+        "id": "sel-west",
+        "generation": 1,
+        "role": "selector",
+        "owner": "west"
+      },
+      {
+        "id": "m-west-s",
+        "generation": 1,
+        "role": "supply_meter",
+        "owner": "west"
+      },
+      {
+        "id": "m-west-r",
+        "generation": 1,
+        "role": "receipt_meter",
+        "owner": "west"
+      },
+      {
+        "id": "sel-north",
+        "generation": 1,
+        "role": "selector",
+        "owner": "north"
+      },
+      {
+        "id": "m-north-s",
+        "generation": 1,
+        "role": "supply_meter",
+        "owner": "north"
+      },
+      {
+        "id": "m-north-r",
+        "generation": 1,
+        "role": "receipt_meter",
+        "owner": "north"
+      }
+    ]
+  },
+  "sequence": [
+    {
+      "operation": {
+        "id": "boot-probe-g",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "probe-g",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "boot-probe-b",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "probe-b",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "boot-sel-east",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "sel-east",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "boot-m-east-s",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "m-east-s",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "boot-m-east-r",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "m-east-r",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "boot-sel-west",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "sel-west",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "boot-m-west-s",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "m-west-s",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "boot-m-west-r",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "m-west-r",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "boot-sel-north",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "sel-north",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "boot-m-north-s",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "m-north-s",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "boot-m-north-r",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "m-north-r",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "geo-available",
+        "kind": "packet",
+        "now": 1,
+        "body": {
+          "device": "probe-g",
+          "generation": 1,
+          "boot": 1,
+          "seq": 1,
+          "captured": 1,
+          "kind": "observation",
+          "values": {
+            "temperature": [
+              750,
+              760
+            ],
+            "capacity": [
+              12,
+              12
+            ],
+            "state": "running"
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "buffer-available",
+        "kind": "packet",
+        "now": 1,
+        "body": {
+          "device": "probe-b",
+          "generation": 1,
+          "boot": 1,
+          "seq": 1,
+          "captured": 1,
+          "kind": "observation",
+          "values": {
+            "temperature": [
+              740,
+              750
+            ],
+            "capacity": [
+              9,
+              9
+            ],
+            "state": "running"
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "before-east",
+        "kind": "packet",
+        "now": 1,
+        "body": {
+          "device": "sel-east",
+          "generation": 1,
+          "boot": 1,
+          "seq": 1,
+          "captured": 1,
+          "kind": "observation",
+          "values": {
+            "position": null,
+            "settled": true
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "before-west",
+        "kind": "packet",
+        "now": 1,
+        "body": {
+          "device": "sel-west",
+          "generation": 1,
+          "boot": 1,
+          "seq": 1,
+          "captured": 1,
+          "kind": "observation",
+          "values": {
+            "position": null,
+            "settled": true
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "before-north",
+        "kind": "packet",
+        "now": 1,
+        "body": {
+          "device": "sel-north",
+          "generation": 1,
+          "boot": 1,
+          "seq": 1,
+          "captured": 1,
+          "kind": "observation",
+          "values": {
+            "position": null,
+            "settled": true
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "add-spur",
+        "kind": "pipe",
+        "now": 2,
+        "body": {
+          "pipe": {
+            "id": "spur",
+            "capacity": 8
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "add-bypass",
+        "kind": "route",
+        "now": 2,
+        "body": {
+          "route": {
+            "id": "geo-east-bypass",
+            "plant": "geo",
+            "district": "east",
+            "pipes": [
+              "spur",
+              "e"
+            ],
+            "loss": 18,
+            "capacity": 8
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "book-east",
+        "kind": "reserve",
+        "now": 2,
+        "body": {
+          "booking": "east-a",
+          "route": "geo-east-1",
+          "demand": {
+            "district": "east",
+            "window": [
+              2,
+              20
+            ],
+            "requested": 6,
+            "minimum": 2,
+            "temperature": 680
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "adopt-east",
+        "kind": "transfer",
+        "now": 2,
+        "body": {
+          "booking": "east-a",
+          "transfer": "east-a-run"
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "sees-east",
+        "kind": "packet",
+        "now": 3,
+        "body": {
+          "device": "sel-east",
+          "generation": 1,
+          "boot": 1,
+          "seq": 2,
+          "captured": 3,
+          "kind": "observation",
+          "values": {
+            "position": "geo-east-1",
+            "settled": true,
+            "command": "cmd-1",
+            "result": "executed"
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "plan-main",
+        "kind": "maintenance",
+        "now": 4,
+        "body": {
+          "maintenance": "M1",
+          "pipe": "main",
+          "window": [
+            6,
+            20
+          ],
+          "reason": "共同干管检查"
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "stage-east",
+        "kind": "stage-maintenance",
+        "now": 4,
+        "body": {
+          "maintenance": "M1",
+          "district": "east",
+          "target_route": "geo-east-bypass"
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "too-early-permit",
+        "kind": "request-permit",
+        "now": 5,
+        "body": {
+          "maintenance": "M1"
+        }
+      },
+      "error": "maintenance-blocked"
+    },
+    {
+      "operation": {
+        "id": "east-closed",
+        "kind": "packet",
+        "now": 7,
+        "body": {
+          "device": "sel-east",
+          "generation": 1,
+          "boot": 1,
+          "seq": 3,
+          "captured": 7,
+          "kind": "observation",
+          "values": {
+            "position": null,
+            "settled": true,
+            "command": "cmd-2",
+            "result": "executed"
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "east-bypass",
+        "kind": "packet",
+        "now": 8,
+        "body": {
+          "device": "sel-east",
+          "generation": 1,
+          "boot": 1,
+          "seq": 4,
+          "captured": 8,
+          "kind": "observation",
+          "values": {
+            "position": "geo-east-bypass",
+            "settled": true,
+            "command": "cmd-3",
+            "result": "executed"
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "permit",
+        "kind": "request-permit",
+        "now": 9,
+        "body": {
+          "maintenance": "M1"
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "start",
+        "kind": "start-maintenance",
+        "now": 10,
+        "body": {
+          "maintenance": "M1",
+          "permit": "permit-1"
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "finish",
+        "kind": "finish-maintenance",
+        "now": 11,
+        "body": {
+          "maintenance": "M1"
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "restore-start",
+        "kind": "restore-maintenance",
+        "now": 12,
+        "body": {
+          "maintenance": "M1"
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "east-closed-2",
+        "kind": "packet",
+        "now": 13,
+        "body": {
+          "device": "sel-east",
+          "generation": 1,
+          "boot": 1,
+          "seq": 5,
+          "captured": 13,
+          "kind": "observation",
+          "values": {
+            "position": null,
+            "settled": true,
+            "command": "cmd-4",
+            "result": "executed"
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "east-back",
+        "kind": "packet",
+        "now": 14,
+        "body": {
+          "device": "sel-east",
+          "generation": 1,
+          "boot": 1,
+          "seq": 6,
+          "captured": 14,
+          "kind": "observation",
+          "values": {
+            "position": "geo-east-1",
+            "settled": true,
+            "command": "cmd-5",
+            "result": "executed"
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "restore-done",
+        "kind": "restore-maintenance",
+        "now": 15,
+        "body": {
+          "maintenance": "M1"
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "end",
+        "kind": "tick",
+        "now": 22,
+        "body": {}
+      }
+    },
+    {
+      "query": "statement",
+      "body": {
+        "window": [
+          10,
+          20
+        ],
+        "district": "east"
+      }
+    },
+    {
+      "query": "maintenance",
+      "body": {
+        "maintenance": "M1"
+      }
+    },
+    {
+      "query": "permit",
+      "body": {
+        "permit": "permit-1"
+      }
+    },
+    {
+      "query": "trace",
+      "body": {
+        "kind": "maintenance",
+        "id": "M1"
+      }
+    },
+    {
+      "query": "routes",
+      "body": {}
+    },
+    {
+      "query": "check",
+      "body": {}
+    }
+  ]
+}

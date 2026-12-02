@@ -83,11 +83,13 @@ class CapacityBoard:
     def _group_loads(self, bookings, pending):
         values = defaultdict(dict)
         for row in bookings + pending:
-            route = self.site.route(row["plant"], row["district"])
+            route = self.site.route(row["plant"], row["district"], row.get("route"), allow_retired=True)
             item = {"booking":row["id"],"district":row["district"],"plant":row["plant"],
-                    "amount":row["amount"], "kind":row.get("hold","reservation"),
+                    "route":route.id,"pipes":list(route.pipes),"amount":row["amount"],
+                    "kind":row.get("hold","reservation"),
                     "required_temperature":row["temperature"],"path_loss":route.loss}
-            for dimension in ("plant/" + route.plant, *("pipe/" + p for p in route.pipes)):
+            for dimension in ("plant/" + route.plant, "route/" + route.id,
+                              *("pipe/" + p for p in route.pipes)):
                 values[dimension][row["id"]] = item
         return values
 
