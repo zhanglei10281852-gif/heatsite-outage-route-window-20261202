@@ -1,0 +1,198 @@
+{
+  "site": "river-demo",
+  "clock": {
+    "step": 10,
+    "freshness": 12,
+    "command_ttl": 4,
+    "lateness": 2
+  },
+  "plants": [
+    {
+      "id": "geo",
+      "probe": "probe-g",
+      "capacity": 12,
+      "temperature": [
+        650,
+        900
+      ],
+      "freshness": 30
+    },
+    {
+      "id": "buffer",
+      "probe": "probe-b",
+      "capacity": 9,
+      "temperature": [
+        600,
+        880
+      ],
+      "freshness": 30
+    }
+  ],
+  "districts": [
+    {
+      "id": "east",
+      "selector": "sel-east",
+      "supply_meter": "m-east-s",
+      "receipt_meter": "m-east-r",
+      "minimum_temperature": 650,
+      "measurement_error": 1,
+      "maximum_loss": 1,
+      "max_gap": 10,
+      "critical_minimum": 2
+    },
+    {
+      "id": "west",
+      "selector": "sel-west",
+      "supply_meter": "m-west-s",
+      "receipt_meter": "m-west-r",
+      "minimum_temperature": 650,
+      "measurement_error": 1,
+      "maximum_loss": 1,
+      "max_gap": 10,
+      "critical_minimum": 2
+    },
+    {
+      "id": "north",
+      "selector": "sel-north",
+      "supply_meter": "m-north-s",
+      "receipt_meter": "m-north-r",
+      "minimum_temperature": 650,
+      "measurement_error": 1,
+      "maximum_loss": 1,
+      "max_gap": 10,
+      "critical_minimum": 2
+    }
+  ],
+  "pipes": [
+    {
+      "id": "main",
+      "capacity": 10
+    },
+    {
+      "id": "e",
+      "capacity": 8
+    },
+    {
+      "id": "w",
+      "capacity": 8
+    },
+    {
+      "id": "n",
+      "capacity": 6
+    },
+    {
+      "id": "alt",
+      "capacity": 9
+    }
+  ],
+  "routes": [
+    {
+      "plant": "geo",
+      "district": "east",
+      "pipes": [
+        "main",
+        "e"
+      ],
+      "loss": 15,
+      "capacity": 8
+    },
+    {
+      "plant": "geo",
+      "district": "west",
+      "pipes": [
+        "main",
+        "w"
+      ],
+      "loss": 25,
+      "capacity": 8
+    },
+    {
+      "plant": "buffer",
+      "district": "east",
+      "pipes": [
+        "alt",
+        "e"
+      ],
+      "loss": 5,
+      "capacity": 8
+    },
+    {
+      "plant": "buffer",
+      "district": "north",
+      "pipes": [
+        "alt",
+        "n"
+      ],
+      "loss": 12,
+      "capacity": 6
+    }
+  ],
+  "devices": [
+    {
+      "id": "probe-g",
+      "role": "plant",
+      "owner": "geo",
+      "generation": 1
+    },
+    {
+      "id": "probe-b",
+      "role": "plant",
+      "owner": "buffer",
+      "generation": 1
+    },
+    {
+      "id": "sel-east",
+      "generation": 1,
+      "role": "selector",
+      "owner": "east"
+    },
+    {
+      "id": "m-east-s",
+      "generation": 1,
+      "role": "supply_meter",
+      "owner": "east"
+    },
+    {
+      "id": "m-east-r",
+      "generation": 1,
+      "role": "receipt_meter",
+      "owner": "east"
+    },
+    {
+      "id": "sel-west",
+      "generation": 1,
+      "role": "selector",
+      "owner": "west"
+    },
+    {
+      "id": "m-west-s",
+      "generation": 1,
+      "role": "supply_meter",
+      "owner": "west"
+    },
+    {
+      "id": "m-west-r",
+      "generation": 1,
+      "role": "receipt_meter",
+      "owner": "west"
+    },
+    {
+      "id": "sel-north",
+      "generation": 1,
+      "role": "selector",
+      "owner": "north"
+    },
+    {
+      "id": "m-north-s",
+      "generation": 1,
+      "role": "supply_meter",
+      "owner": "north"
+    },
+    {
+      "id": "m-north-r",
+      "generation": 1,
+      "role": "receipt_meter",
+      "owner": "north"
+    }
+  ]
+}

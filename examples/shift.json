@@ -1,0 +1,704 @@
+{
+  "configuration": {
+    "site": "river-demo",
+    "clock": {
+      "step": 10,
+      "freshness": 12,
+      "command_ttl": 4,
+      "lateness": 2
+    },
+    "plants": [
+      {
+        "id": "geo",
+        "probe": "probe-g",
+        "capacity": 12,
+        "temperature": [
+          650,
+          900
+        ],
+        "freshness": 30
+      },
+      {
+        "id": "buffer",
+        "probe": "probe-b",
+        "capacity": 9,
+        "temperature": [
+          600,
+          880
+        ],
+        "freshness": 30
+      }
+    ],
+    "districts": [
+      {
+        "id": "east",
+        "selector": "sel-east",
+        "supply_meter": "m-east-s",
+        "receipt_meter": "m-east-r",
+        "minimum_temperature": 650,
+        "measurement_error": 1,
+        "maximum_loss": 1,
+        "max_gap": 10,
+        "critical_minimum": 2
+      },
+      {
+        "id": "west",
+        "selector": "sel-west",
+        "supply_meter": "m-west-s",
+        "receipt_meter": "m-west-r",
+        "minimum_temperature": 650,
+        "measurement_error": 1,
+        "maximum_loss": 1,
+        "max_gap": 10,
+        "critical_minimum": 2
+      },
+      {
+        "id": "north",
+        "selector": "sel-north",
+        "supply_meter": "m-north-s",
+        "receipt_meter": "m-north-r",
+        "minimum_temperature": 650,
+        "measurement_error": 1,
+        "maximum_loss": 1,
+        "max_gap": 10,
+        "critical_minimum": 2
+      }
+    ],
+    "pipes": [
+      {
+        "id": "main",
+        "capacity": 10
+      },
+      {
+        "id": "e",
+        "capacity": 8
+      },
+      {
+        "id": "w",
+        "capacity": 8
+      },
+      {
+        "id": "n",
+        "capacity": 6
+      },
+      {
+        "id": "alt",
+        "capacity": 9
+      }
+    ],
+    "routes": [
+      {
+        "plant": "geo",
+        "district": "east",
+        "pipes": [
+          "main",
+          "e"
+        ],
+        "loss": 15,
+        "capacity": 8
+      },
+      {
+        "plant": "geo",
+        "district": "west",
+        "pipes": [
+          "main",
+          "w"
+        ],
+        "loss": 25,
+        "capacity": 8
+      },
+      {
+        "plant": "buffer",
+        "district": "east",
+        "pipes": [
+          "alt",
+          "e"
+        ],
+        "loss": 5,
+        "capacity": 8
+      },
+      {
+        "plant": "buffer",
+        "district": "north",
+        "pipes": [
+          "alt",
+          "n"
+        ],
+        "loss": 12,
+        "capacity": 6
+      }
+    ],
+    "devices": [
+      {
+        "id": "probe-g",
+        "role": "plant",
+        "owner": "geo",
+        "generation": 1
+      },
+      {
+        "id": "probe-b",
+        "role": "plant",
+        "owner": "buffer",
+        "generation": 1
+      },
+      {
+        "id": "sel-east",
+        "generation": 1,
+        "role": "selector",
+        "owner": "east"
+      },
+      {
+        "id": "m-east-s",
+        "generation": 1,
+        "role": "supply_meter",
+        "owner": "east"
+      },
+      {
+        "id": "m-east-r",
+        "generation": 1,
+        "role": "receipt_meter",
+        "owner": "east"
+      },
+      {
+        "id": "sel-west",
+        "generation": 1,
+        "role": "selector",
+        "owner": "west"
+      },
+      {
+        "id": "m-west-s",
+        "generation": 1,
+        "role": "supply_meter",
+        "owner": "west"
+      },
+      {
+        "id": "m-west-r",
+        "generation": 1,
+        "role": "receipt_meter",
+        "owner": "west"
+      },
+      {
+        "id": "sel-north",
+        "generation": 1,
+        "role": "selector",
+        "owner": "north"
+      },
+      {
+        "id": "m-north-s",
+        "generation": 1,
+        "role": "supply_meter",
+        "owner": "north"
+      },
+      {
+        "id": "m-north-r",
+        "generation": 1,
+        "role": "receipt_meter",
+        "owner": "north"
+      }
+    ]
+  },
+  "sequence": [
+    {
+      "operation": {
+        "id": "start-probe-g",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "probe-g",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "start-probe-b",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "probe-b",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "start-sel-east",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "sel-east",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "start-m-east-s",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "m-east-s",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "start-m-east-r",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "m-east-r",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "start-sel-west",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "sel-west",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "start-m-west-s",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "m-west-s",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "start-m-west-r",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "m-west-r",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "start-sel-north",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "sel-north",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "start-m-north-s",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "m-north-s",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "start-m-north-r",
+        "kind": "boot",
+        "now": 0,
+        "body": {
+          "device": "m-north-r",
+          "generation": 1,
+          "boot": 1,
+          "captured": 0
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "geo-available",
+        "kind": "packet",
+        "now": 1,
+        "body": {
+          "device": "probe-g",
+          "generation": 1,
+          "boot": 1,
+          "seq": 1,
+          "captured": 1,
+          "kind": "observation",
+          "values": {
+            "temperature": [
+              750,
+              760
+            ],
+            "capacity": [
+              12,
+              12
+            ],
+            "state": "running"
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "buffer-available",
+        "kind": "packet",
+        "now": 1,
+        "body": {
+          "device": "probe-b",
+          "generation": 1,
+          "boot": 1,
+          "seq": 1,
+          "captured": 1,
+          "kind": "observation",
+          "values": {
+            "temperature": [
+              740,
+              750
+            ],
+            "capacity": [
+              9,
+              9
+            ],
+            "state": "running"
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "before-east",
+        "kind": "packet",
+        "now": 1,
+        "body": {
+          "device": "sel-east",
+          "generation": 1,
+          "boot": 1,
+          "seq": 1,
+          "captured": 1,
+          "kind": "observation",
+          "values": {
+            "position": null,
+            "settled": true
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "before-west",
+        "kind": "packet",
+        "now": 1,
+        "body": {
+          "device": "sel-west",
+          "generation": 1,
+          "boot": 1,
+          "seq": 1,
+          "captured": 1,
+          "kind": "observation",
+          "values": {
+            "position": null,
+            "settled": true
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "before-north",
+        "kind": "packet",
+        "now": 1,
+        "body": {
+          "device": "sel-north",
+          "generation": 1,
+          "boot": 1,
+          "seq": 1,
+          "captured": 1,
+          "kind": "observation",
+          "values": {
+            "position": null,
+            "settled": true
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "book-east",
+        "kind": "reserve",
+        "now": 2,
+        "body": {
+          "booking": "morning",
+          "plant": "geo",
+          "demand": {
+            "district": "east",
+            "window": [
+              2,
+              24
+            ],
+            "requested": 6,
+            "minimum": 2,
+            "temperature": 680
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "prepare-heat",
+        "kind": "transfer",
+        "now": 2,
+        "body": {
+          "transfer": "adopt-east",
+          "booking": "morning"
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "sees-east",
+        "kind": "packet",
+        "now": 3,
+        "body": {
+          "device": "sel-east",
+          "generation": 1,
+          "boot": 1,
+          "seq": 2,
+          "captured": 3,
+          "kind": "observation",
+          "values": {
+            "position": "geo",
+            "settled": true,
+            "command": "cmd-1",
+            "result": "executed"
+          }
+        }
+      }
+    },
+    {
+      "query": "quote",
+      "body": {
+        "district": "west",
+        "window": [
+          4,
+          18
+        ],
+        "requested": 8,
+        "minimum": 2,
+        "temperature": 680
+      }
+    },
+    {
+      "operation": {
+        "id": "stable-east",
+        "kind": "packet",
+        "now": 10,
+        "body": {
+          "device": "sel-east",
+          "generation": 1,
+          "boot": 1,
+          "seq": 3,
+          "captured": 10,
+          "kind": "observation",
+          "values": {
+            "position": "geo",
+            "settled": true
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "reading-a",
+        "kind": "packet",
+        "now": 10,
+        "body": {
+          "device": "m-east-s",
+          "generation": 1,
+          "boot": 1,
+          "seq": 1,
+          "captured": 10,
+          "kind": "observation",
+          "values": {
+            "counter": 100
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "reading-b",
+        "kind": "packet",
+        "now": 10,
+        "body": {
+          "device": "m-east-r",
+          "generation": 1,
+          "boot": 1,
+          "seq": 1,
+          "captured": 10,
+          "kind": "observation",
+          "values": {
+            "counter": 100
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "reading-c",
+        "kind": "packet",
+        "now": 20,
+        "body": {
+          "device": "m-east-s",
+          "generation": 1,
+          "boot": 1,
+          "seq": 3,
+          "captured": 20,
+          "kind": "observation",
+          "values": {
+            "counter": 145
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "reading-d",
+        "kind": "packet",
+        "now": 20,
+        "body": {
+          "device": "m-east-r",
+          "generation": 1,
+          "boot": 1,
+          "seq": 3,
+          "captured": 20,
+          "kind": "observation",
+          "values": {
+            "counter": 140
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "too-early",
+        "kind": "sign",
+        "now": 20,
+        "body": {
+          "booking": "morning",
+          "window": [
+            10,
+            20
+          ],
+          "receipt": "early"
+        }
+      },
+      "error": "awaiting-lateness"
+    },
+    {
+      "operation": {
+        "id": "end-grace",
+        "kind": "tick",
+        "now": 22,
+        "body": {}
+      }
+    },
+    {
+      "operation": {
+        "id": "sign-heat",
+        "kind": "sign",
+        "now": 22,
+        "body": {
+          "booking": "morning",
+          "window": [
+            10,
+            20
+          ],
+          "receipt": "signed-1"
+        }
+      }
+    },
+    {
+      "query": "statement",
+      "body": {
+        "window": [
+          10,
+          20
+        ]
+      }
+    },
+    {
+      "operation": {
+        "id": "previous-link",
+        "kind": "packet",
+        "now": 23,
+        "body": {
+          "device": "sel-east",
+          "generation": 1,
+          "boot": 1,
+          "seq": 4,
+          "captured": 15,
+          "kind": "link",
+          "values": {
+            "state": "down"
+          }
+        }
+      }
+    },
+    {
+      "operation": {
+        "id": "correct-t",
+        "kind": "sign",
+        "now": 23,
+        "body": {
+          "booking": "morning",
+          "window": [
+            10,
+            20
+          ],
+          "receipt": "signed-2",
+          "reason": "补报发现区间内断链"
+        }
+      }
+    },
+    {
+      "query": "trace",
+      "body": {
+        "kind": "receipt",
+        "id": "signed-2"
+      }
+    },
+    {
+      "query": "check",
+      "body": {}
+    }
+  ]
+}
